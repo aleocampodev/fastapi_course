@@ -1,5 +1,12 @@
 # pyrefly: ignore [missing-import]
 from fastapi import FastAPI, Query, Body, HTTPException
+# pyrefly: ignore [missing-import]
+from pydantic import BaseModel
+
+class Post(BaseModel):
+    id: int
+    title: str
+    content: str
 
 
 app = FastAPI(title="Mini Blog")
@@ -58,16 +65,17 @@ def get_post_by_id(id: int, include_content: bool = Query(default=False, descrip
 
 
 @app.post("/posts")
-def create_post(post: dict = Body(...)):
-    if "title" not in post or "content" not in post:
-        return {"error": "Title y Content son requeridos "}
-    if not str(post["title"]).strip():
-        return {"error": "El title no puede estar vacio "}
-    new_id = (BLOG_POST[-1]["id"]+1) if BLOG_POST else 1
-    new_post = {"id": new_id,
-                "title": post["title"], "content": post["content"]}
-    BLOG_POST.append(new_post)
-    return {"message": "Post creado exitosamente", "data": new_post}
+def create_post(post: Post):
+    return {"data": post}
+    # if "title" not in post or "content" not in post:
+    #     return {"error": "Title y Content son requeridos "}
+    # if not str(post["title"]).strip():
+    #     return {"error": "El title no puede estar vacio "}
+    # new_id = (BLOG_POST[-1]["id"]+1) if BLOG_POST else 1
+    # new_post = {"id": new_id,
+    #             "title": post["title"], "content": post["content"]}
+    # BLOG_POST.append(new_post)
+    # return {"message": "Post creado exitosamente", "data": new_post}
 
 
 @app.put("/posts/{id}")
